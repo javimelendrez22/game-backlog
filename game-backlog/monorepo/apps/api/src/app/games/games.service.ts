@@ -4,6 +4,7 @@ import type {
   Game,
   GameListResponse,
   ListGamesQuery,
+  UpdateGame,
 } from '@org/contracts';
 import {
   and,
@@ -49,6 +50,16 @@ export class GamesService {
       .from(schema.games)
       .where(eq(schema.games.id, id))
       .limit(1);
+    return row ? toGame(row) : null;
+  }
+
+  /** Applies a partial update; null when no game has the id. `updatedAt` bumps itself. */
+  async update(id: string, input: UpdateGame): Promise<Game | null> {
+    const [row] = await this.db
+      .update(schema.games)
+      .set(input)
+      .where(eq(schema.games.id, id))
+      .returning();
     return row ? toGame(row) : null;
   }
 

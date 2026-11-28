@@ -10,6 +10,7 @@ import { TrashIcon } from '../ui/icons';
 import { PageHeader } from '../ui/PageHeader';
 import { StatusBadge } from '../ui/StatusBadge';
 import { DeleteGameDialog } from './game-details/DeleteGameDialog';
+import { StatusPicker } from './game-details/StatusPicker';
 
 const card = 'rounded-[14px] border border-border bg-surface';
 const label = 'text-[13px] text-ink-muted';
@@ -117,6 +118,8 @@ function Hero({ game }: { game: Game }) {
             )}
           </div>
         </div>
+
+        <StatusPicker game={game} />
 
         <div className="flex flex-wrap gap-3">
           <StatCard

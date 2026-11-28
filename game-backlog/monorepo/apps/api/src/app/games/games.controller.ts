@@ -6,6 +6,7 @@ import {
   HttpCode,
   NotFoundException,
   Param,
+  Patch,
   Post,
   Query,
 } from '@nestjs/common';
@@ -13,11 +14,13 @@ import {
   createGameSchema,
   gameIdParamSchema,
   listGamesQuerySchema,
+  updateGameSchema,
   type CreateGame,
   type Game,
   type GameIdParam,
   type GameListResponse,
   type ListGamesQuery,
+  type UpdateGame,
 } from '@org/contracts';
 import { ZodValidationPipe } from '../common/zod-validation.pipe';
 import { GamesService } from './games.service';
@@ -44,6 +47,23 @@ export class GamesController {
     @Param(new ZodValidationPipe(gameIdParamSchema)) { id }: GameIdParam,
   ): Promise<Game> {
     const game = await this.games.findById(id);
+    if (!game) {
+      throw new NotFoundException({ message: 'Game not found', id });
+    }
+    return game;
+  }
+
+  /**
+   * PATCH /api/games/:id — change any subset of a game's fields and get the
+   * updated game back. 400 for a non-uuid id or an invalid/empty body, 404
+   * when no game has the id (there is nothing to update, unlike DELETE).
+   */
+  @Patch(':id')
+  async update(
+    @Param(new ZodValidationPipe(gameIdParamSchema)) { id }: GameIdParam,
+    @Body(new ZodValidationPipe(updateGameSchema)) body: UpdateGame,
+  ): Promise<Game> {
+    const game = await this.games.update(id, body);
     if (!game) {
       throw new NotFoundException({ message: 'Game not found', id });
     }

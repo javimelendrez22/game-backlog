@@ -13,6 +13,7 @@ import {
   type GameListResponse,
   type GameStatus,
   type Platform,
+  type UpdateGame,
 } from '@org/contracts';
 
 export const api = axios.create({ baseURL: '/api' });
@@ -111,6 +112,65 @@ export function useDeleteGame() {
     mutationFn: deleteGame,
     onSuccess: (_data, id) => {
       queryClient.removeQueries({ queryKey: gamesKeys.detail(id) });
+      return queryClient.invalidateQueries({ queryKey: gamesKeys.lists });
+    },
+  });
+}
+
+export async function updateGame(id: string, input: UpdateGame): Promise<Game> {
+  const { data } = await api.patch(`/games/${id}`, input);
+  return gameSchema.parse(data);
+}
+
+/**
+ * PATCH /api/games/:id with an optimistic update: the detail cache shows the
+ * change at once and goes back to the previous game if the request fails.
+ * On success, cached lists get the saved game too; they still refetch, since
+ * a status change can move the game between filtered views.
+ */
+export function useUpdateGame(id: string) {
+  const queryClient = useQueryClient();
+  const key = gamesKeys.detail(id);
+  const mutationKey = ['games', 'update', id] as const;
+  // True while this is the only update of this game in flight.
+  const isLast = () => queryClient.isMutating({ mutationKey }) === 1;
+  return useMutation({
+    mutationKey,
+    mutationFn: (input: UpdateGame) => updateGame(id, input),
+    onMutate: async (input) => {
+      // Stop an in-flight GET from overwriting the optimistic value.
+      await queryClient.cancelQueries({ queryKey: key });
+      const previous = queryClient.getQueryData<Game>(key);
+      if (previous)
+        queryClient.setQueryData<Game>(key, { ...previous, ...input });
+      return { previous };
+    },
+    onError: (_error, _input, context) => {
+      // With a newer click still in flight, rolling back here would undo it;
+      // that one's response (or the refetch below) settles the cache instead.
+      if (isLast() && context?.previous) {
+        queryClient.setQueryData(key, context.previous);
+      }
+    },
+    onSuccess: (game) => {
+      // An older response must not replace a newer optimistic value.
+      if (!isLast()) return;
+      queryClient.setQueryData(key, game);
+      // Cached library pages show the new values at once; the invalidation
+      // below then fixes which filters it matches, the totals and the order.
+      queryClient.setQueriesData<GameListResponse>(
+        { queryKey: gamesKeys.lists },
+        (page) =>
+          page && {
+            ...page,
+            items: page.items.map((g) => (g.id === game.id ? game : g)),
+          },
+      );
+    },
+    onSettled: () => {
+      // Once the last click of a burst settles, resync the detail with the
+      // server (covers an earlier click in the burst having failed).
+      if (isLast()) queryClient.invalidateQueries({ queryKey: key });
       return queryClient.invalidateQueries({ queryKey: gamesKeys.lists });
     },
   });

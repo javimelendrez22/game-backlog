@@ -5,6 +5,7 @@ import {
   useRef,
   type ReactNode,
 } from 'react';
+import type { GameStatus } from '@org/contracts';
 import { useToastState, type ActiveToast, type ToastData } from './toast-state';
 
 // Toast banners from the "Toasts" artboard: drop in from the top, successes
@@ -42,6 +43,54 @@ export const gameDeleteFailedToast = (title: string): ToastData => ({
   kicker: 'Error',
   title: 'Couldn’t delete game',
   detail: `${title} is still in your backlog. Try again in a moment.`,
+});
+
+const STATUS_TOASTS: Record<
+  GameStatus,
+  (title: string) => Pick<ToastData, 'kicker' | 'title' | 'detail'>
+> = {
+  playing: (t) => ({
+    kicker: 'New quest',
+    title: 'Now playing',
+    detail: `${t} is in progress. Good luck out there.`,
+  }),
+  completed: (t) => ({
+    kicker: 'Victory',
+    title: 'Game cleared!',
+    detail: `You finished ${t}.`,
+  }),
+  wishlist: (t) => ({
+    kicker: 'Wanted',
+    title: 'Added to wishlist',
+    detail: `${t} is on your wishlist.`,
+  }),
+  backlog: (t) => ({
+    kicker: 'Collection',
+    title: 'Moved to backlog',
+    detail: `${t} is back on your shelf.`,
+  }),
+  dropped: (t) => ({
+    kicker: 'Shelved',
+    title: 'Dropped',
+    detail: `${t} is set aside for now.`,
+  }),
+};
+
+export const statusChangedToast = (
+  title: string,
+  status: GameStatus,
+): ToastData => ({
+  kind: 'success',
+  color: `var(--color-status-${status})`,
+  ...STATUS_TOASTS[status](title),
+});
+
+export const gameUpdateFailedToast = (): ToastData => ({
+  kind: 'error',
+  color: ERROR_COLOR,
+  kicker: 'Error',
+  title: 'Couldn’t save changes',
+  detail: 'Your update wasn’t saved. Check your connection and try again.',
 });
 
 type ShowToast = (toast: ToastData) => void;
