@@ -29,6 +29,7 @@
   --color-danger-border: #5a2a30;
   --color-danger-soft: #3a1d22;
   --color-scrim: rgb(8 9 12 / 0.72);
+  --color-toast-error: #ff5c66;
 
   --color-status-wishlist: #f49ad2;
   --color-status-backlog: #8fe3c0;
@@ -65,5 +66,113 @@
   :focus-visible {
     outline: 2px solid var(--color-accent);
     outline-offset: 2px;
+  }
+}
+
+/* Toast banners (from the "Toasts" artboard). */
+@keyframes psIn {
+  0% {
+    transform: translateY(-180%) scale(0.92);
+    opacity: 0;
+  }
+  70% {
+    transform: translateY(6%) scale(1.01);
+    opacity: 1;
+  }
+  100% {
+    transform: none;
+    opacity: 1;
+  }
+}
+@keyframes psShake {
+  0%,
+  100% {
+    transform: none;
+  }
+  20% {
+    transform: translateX(-10px);
+  }
+  40% {
+    transform: translateX(9px);
+  }
+  60% {
+    transform: translateX(-6px);
+  }
+  80% {
+    transform: translateX(4px);
+  }
+}
+@keyframes psOut {
+  to {
+    transform: translateY(-180%);
+    opacity: 0;
+  }
+}
+@keyframes psPunch {
+  0% {
+    letter-spacing: 0.35em;
+    opacity: 0;
+  }
+  100% {
+    letter-spacing: 0.02em;
+    opacity: 1;
+  }
+}
+@keyframes psShine {
+  from {
+    transform: translateX(-110%);
+  }
+  to {
+    transform: translateX(110%);
+  }
+}
+@keyframes psDrain {
+  from {
+    transform: scaleX(1);
+  }
+  to {
+    transform: scaleX(0);
+  }
+}
+
+@layer components {
+  .ps-in {
+    animation: psIn 560ms cubic-bezier(0.2, 1.2, 0.4, 1) both;
+  }
+  .ps-err {
+    animation:
+      psIn 460ms cubic-bezier(0.2, 1.2, 0.4, 1) both,
+      psShake 420ms 460ms both;
+  }
+  .ps-out {
+    animation: psOut 260ms ease-in both;
+  }
+  .ps-title {
+    animation: psPunch 520ms 180ms ease-out both;
+  }
+  .ps-shine {
+    background: linear-gradient(
+      100deg,
+      transparent 40%,
+      rgb(255 255 255 / 0.16) 50%,
+      transparent 60%
+    );
+    transform: translateX(-110%);
+    animation: psShine 900ms 320ms ease-out both;
+  }
+  .ps-drain {
+    transform-origin: left;
+    animation: psDrain 3600ms linear both;
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    .ps-in,
+    .ps-err,
+    .ps-out,
+    .ps-title,
+    .ps-shine {
+      animation-duration: 1ms !important;
+      animation-delay: 0ms !important;
+    }
   }
 }

@@ -4,6 +4,11 @@ import type { Game } from '@org/contracts';
 import { useDeleteGame } from '../../api/games';
 import { Button } from '../../ui/Button';
 import { TrashIcon } from '../../ui/icons';
+import {
+  gameDeleteFailedToast,
+  gameDeletedToast,
+  useToast,
+} from '../../ui/toast';
 
 /**
  * "Delete <title>?" confirmation. Built on a native modal <dialog>, which
@@ -23,6 +28,7 @@ export function DeleteGameDialog({
   const descId = useId();
   const navigate = useNavigate();
   const del = useDeleteGame();
+  const showToast = useToast();
 
   useEffect(() => {
     const dialog = ref.current;
@@ -43,7 +49,11 @@ export function DeleteGameDialog({
 
   const confirm = () =>
     del.mutate(game.id, {
-      onSuccess: () => navigate('/', { replace: true }),
+      onSuccess: () => {
+        showToast(gameDeletedToast(game.title));
+        navigate('/', { replace: true });
+      },
+      onError: () => showToast(gameDeleteFailedToast(game.title)),
     });
 
   return (
@@ -73,7 +83,10 @@ export function DeleteGameDialog({
           >
             Delete {game.title}?
           </h2>
-          <p id={descId} className="m-0 text-[15px] leading-normal text-ink-soft">
+          <p
+            id={descId}
+            className="m-0 text-[15px] leading-normal text-ink-soft"
+          >
             It will be removed from your backlog, along with its status, rating
             and hours played. This can’t be undone.
           </p>

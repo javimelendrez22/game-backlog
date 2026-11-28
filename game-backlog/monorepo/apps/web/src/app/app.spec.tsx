@@ -281,9 +281,13 @@ describe('AddGamePage', () => {
     fireEvent.click(screen.getByRole('button', { name: 'PC' }));
     fireEvent.click(screen.getByRole('button', { name: 'Add to library' }));
 
-    expect((await screen.findByRole('alert')).textContent).toBe(
-      'Grand Theft Auto VI is already in your library.',
-    );
+    // The inline message under the form (the error toast repeats the text).
+    expect(
+      await screen.findByText(
+        'Grand Theft Auto VI is already in your library.',
+        { selector: 'p[role="alert"]' },
+      ),
+    ).toBeTruthy();
     expect(screen.getByTestId('location').textContent).toBe('/games/new');
   });
 
@@ -350,8 +354,9 @@ describe('GameDetailsPage', () => {
 
   it('opens from a library card', async () => {
     renderAt('/');
-    const grid = (await screen.findByRole('heading', { name: 'Your games' }))
-      .closest('section') as HTMLElement;
+    const grid = (
+      await screen.findByRole('heading', { name: 'Your games' })
+    ).closest('section') as HTMLElement;
     fireEvent.click(
       await within(grid).findByRole('link', { name: /Glass Orchard/ }),
     );

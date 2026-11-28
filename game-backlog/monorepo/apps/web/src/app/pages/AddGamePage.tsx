@@ -18,6 +18,7 @@ import { useCreateGame } from '../api/games';
 import { Button, LinkButton } from '../ui/Button';
 import { GameCover } from '../ui/GameCover';
 import { PageHeader } from '../ui/PageHeader';
+import { gameAddFailedToast, gameAddedToast, useToast } from '../ui/toast';
 import { IgdbSearchField } from './add-game/IgdbSearchField';
 import { PlatformPicker, RatingPicker, StatusPicker } from './add-game/pickers';
 
@@ -145,6 +146,7 @@ function PickedGame({
 export function AddGamePage() {
   const navigate = useNavigate();
   const create = useCreateGame();
+  const showToast = useToast();
   const [submitError, setSubmitError] = useState<string | null>(null);
   const {
     control,
@@ -162,14 +164,24 @@ export function AddGamePage() {
 
   const onSubmit = handleSubmit(async (values) => {
     setSubmitError(null);
+    const title = values.title.trim();
     try {
       await create.mutateAsync(toCreateInput(values));
+      showToast(gameAddedToast(title));
       navigate('/');
     } catch (err) {
+      const duplicate = isAxiosError(err) && err.response?.status === 409;
       setSubmitError(
-        isAxiosError(err) && err.response?.status === 409
-          ? `${values.title.trim()} is already in your library.`
+        duplicate
+          ? `${title} is already in your library.`
           : "Couldn't save the game. Try again.",
+      );
+      showToast(
+        gameAddFailedToast(
+          duplicate
+            ? `${title} is already in your library.`
+            : 'Something went wrong while saving. Check your connection and try again.',
+        ),
       );
     }
   });
