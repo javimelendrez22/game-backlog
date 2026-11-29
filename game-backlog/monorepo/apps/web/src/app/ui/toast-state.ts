@@ -1,10 +1,22 @@
-import { useState,useRef, useEffect, useCallback } from "react";
+import { useState, useRef, useEffect, useCallback } from 'react';
 
 export type ToastKind = 'success' | 'error';
+
+/** Which pixel icon the banner's slab shows. */
+export type ToastIcon =
+  | 'add'
+  | 'delete'
+  | 'backlog'
+  | 'playing'
+  | 'completed'
+  | 'wishlist'
+  | 'dropped'
+  | 'error';
 
 /** What a caller passes to `show`. */
 export interface ToastData {
   kind: ToastKind;
+  icon: ToastIcon;
   /** Slab, kicker and drain-bar color (any CSS color). */
   color: string;
   kicker: string;

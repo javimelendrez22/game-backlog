@@ -24,7 +24,7 @@ const OPTIONS = STATUSES.map((status) => ({
 export function StatusPicker({
   game,
 }: {
-  game: Pick<Game, 'id' | 'title' | 'status'>;
+  game: Pick<Game, 'id' | 'title' | 'status' | 'hoursPlayed'>;
 }) {
   const labelId = useId();
   const update = useUpdateGame(game.id);
@@ -35,7 +35,8 @@ export function StatusPicker({
     update.mutate(
       { status },
       {
-        onSuccess: () => showToast(statusChangedToast(game.title, status)),
+        onSuccess: () =>
+          showToast(statusChangedToast(game.title, status, game.hoursPlayed)),
         onError: () => showToast(gameUpdateFailedToast()),
       },
     );

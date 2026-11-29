@@ -98,7 +98,7 @@ describe('StatusPicker', () => {
     await waitFor(() => expect(pressed(group)).toEqual(['Completed']));
     expect(patch).toHaveBeenCalledWith(`/games/${ID}`, { status: 'completed' });
     expect(await screen.findByText('Game cleared!')).toBeTruthy();
-    expect(screen.getByText('You finished Ashen Circuit.')).toBeTruthy();
+    expect(screen.getByText('You finished Ashen Circuit in 32 h.')).toBeTruthy();
   });
 
   it('does nothing when the current status is picked again', () => {

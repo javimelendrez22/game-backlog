@@ -8,6 +8,7 @@ import {
 
 const success: ToastData = {
   kind: 'success',
+  icon: 'add',
   color: 'blue',
   kicker: '+1 Library',
   title: 'Game added',
@@ -16,6 +17,7 @@ const success: ToastData = {
 
 const error: ToastData = {
   kind: 'error',
+  icon: 'error',
   color: 'red',
   kicker: 'Error',
   title: 'Couldn’t add game',

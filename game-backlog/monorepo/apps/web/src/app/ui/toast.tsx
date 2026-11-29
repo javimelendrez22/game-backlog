@@ -6,7 +6,13 @@ import {
   type ReactNode,
 } from 'react';
 import type { GameStatus } from '@org/contracts';
-import { useToastState, type ActiveToast, type ToastData } from './toast-state';
+import { formatHours } from '../lib/game-display';
+import {
+  useToastState,
+  type ActiveToast,
+  type ToastData,
+  type ToastIcon,
+} from './toast-state';
 
 // Toast banners from the "Toasts" artboard: drop in from the top, successes
 // clear themselves, errors shake and stay until dismissed.
@@ -15,6 +21,7 @@ const ERROR_COLOR = 'var(--color-toast-error)';
 
 export const gameAddedToast = (title: string): ToastData => ({
   kind: 'success',
+  icon: 'add',
   color: 'var(--color-accent)',
   kicker: '+1 Library',
   title: 'Game added',
@@ -23,6 +30,7 @@ export const gameAddedToast = (title: string): ToastData => ({
 
 export const gameAddFailedToast = (detail: string): ToastData => ({
   kind: 'error',
+  icon: 'error',
   color: ERROR_COLOR,
   kicker: 'Error',
   title: 'Couldn’t add game',
@@ -31,6 +39,7 @@ export const gameAddFailedToast = (detail: string): ToastData => ({
 
 export const gameDeletedToast = (title: string): ToastData => ({
   kind: 'success',
+  icon: 'delete',
   color: 'var(--color-status-backlog)',
   kicker: '-1 Backlog',
   title: 'Game deleted',
@@ -39,6 +48,7 @@ export const gameDeletedToast = (title: string): ToastData => ({
 
 export const gameDeleteFailedToast = (title: string): ToastData => ({
   kind: 'error',
+  icon: 'error',
   color: ERROR_COLOR,
   kicker: 'Error',
   title: 'Couldn’t delete game',
@@ -47,17 +57,22 @@ export const gameDeleteFailedToast = (title: string): ToastData => ({
 
 const STATUS_TOASTS: Record<
   GameStatus,
-  (title: string) => Pick<ToastData, 'kicker' | 'title' | 'detail'>
+  (
+    title: string,
+    hoursPlayed: number | null,
+  ) => Pick<ToastData, 'kicker' | 'title' | 'detail'>
 > = {
   playing: (t) => ({
     kicker: 'New quest',
     title: 'Now playing',
     detail: `${t} is in progress. Good luck out there.`,
   }),
-  completed: (t) => ({
+  completed: (t, h) => ({
     kicker: 'Victory',
     title: 'Game cleared!',
-    detail: `You finished ${t}.`,
+    detail: h
+      ? `You finished ${t} in ${formatHours(h)}.`
+      : `You finished ${t}.`,
   }),
   wishlist: (t) => ({
     kicker: 'Wanted',
@@ -79,14 +94,17 @@ const STATUS_TOASTS: Record<
 export const statusChangedToast = (
   title: string,
   status: GameStatus,
+  hoursPlayed: number | null = null,
 ): ToastData => ({
   kind: 'success',
+  icon: status,
   color: `var(--color-status-${status})`,
-  ...STATUS_TOASTS[status](title),
+  ...STATUS_TOASTS[status](title, hoursPlayed),
 });
 
 export const gameUpdateFailedToast = (): ToastData => ({
   kind: 'error',
+  icon: 'error',
   color: ERROR_COLOR,
   kicker: 'Error',
   title: 'Couldn’t save changes',
@@ -119,22 +137,24 @@ export function ToastProvider({ children }: { children: ReactNode }) {
   );
 }
 
-function CheckIcon() {
-  return (
-    <svg
-      width="30"
-      height="30"
-      viewBox="0 0 9 9"
-      fill="currentColor"
-      shapeRendering="crispEdges"
-      aria-hidden="true"
-    >
-      <path d="M7 1h2v2H7zM6 3h2v1H6zM5 4h2v1H5zM4 5h2v1H4zM0 4h2v1H0zM1 5h2v1H1zM2 6h3v1H2zM3 7h1v1H3z" />
-    </svg>
-  );
-}
+// 9×9 pixel icons from the "Toasts" artboard. Dropped has no icon of its
+// own there, so it reuses the cartridge.
+const CARTRIDGE = 'M1 0h7v9H1zM2 1h5v3H2zM3 6h3v1H3z';
+const ICON_PATHS: Record<ToastIcon, string> = {
+  add: 'M3 0h3v3h3v3H6v3H3V6H0V3h3z',
+  delete:
+    'M3 0h3v1H3zM0 1h9v1H0zM1 2h1v7H1zM7 2h1v7H7zM2 8h5v1H2zM3 3h1v4H3zM5 3h1v4H5z',
+  backlog: CARTRIDGE,
+  dropped: CARTRIDGE,
+  playing: 'M2 0h1v9H2zM3 1h1v7H3zM4 2h1v5H4zM5 3h1v3H5zM6 4h1v1H6z',
+  completed:
+    'M1 0h7v1H1zM0 1h2v1H0zM7 1h2v1H7zM2 1h5v4H2zM0 2h1v2H0zM8 2h1v2H8zM1 4h1v1H1zM7 4h1v1H7zM3 5h3v1H3zM4 6h1v1H4zM2 7h5v2H2z',
+  wishlist:
+    'M1 1h2v1H1zM6 1h2v1H6zM0 2h4v1H0zM5 2h4v1H5zM0 3h9v2H0zM1 5h7v1H1zM2 6h5v1H2zM3 7h3v1H3zM4 8h1v1H4z',
+  error: 'M3 0h3v5H3zM3 6h3v3H3z',
+};
 
-function AlertIcon() {
+function ToastIconSvg({ icon }: { icon: ToastIcon }) {
   return (
     <svg
       width="30"
@@ -144,7 +164,7 @@ function AlertIcon() {
       shapeRendering="crispEdges"
       aria-hidden="true"
     >
-      <path d="M3 0h3v5H3zM3 6h3v3H3z" />
+      <path fillRule="evenodd" d={ICON_PATHS[icon]} />
     </svg>
   );
 }
@@ -209,7 +229,7 @@ function ToastBanner({
           className="box-border flex w-[84px] flex-none items-center justify-center pr-3 text-on-accent [clip-path:polygon(0_0,100%_0,80%_100%,0_100%)]"
           style={{ background: toast.color }}
         >
-          {err ? <AlertIcon /> : <CheckIcon />}
+          <ToastIconSvg icon={toast.icon} />
         </div>
         <div className="flex min-w-0 flex-1 flex-col gap-[3px] pt-3.5 pr-2 pb-[18px] pl-1.5">
           <span
