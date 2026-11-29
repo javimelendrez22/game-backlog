@@ -6,7 +6,10 @@ import {
   isGameStatus,
   metaLine,
   platformLine,
+  RATING_TIERS_META,
+  ratingTier,
   STATUS_META,
+  type RatingTierId,
   STATUSES,
 } from './game-display';
 
@@ -85,5 +88,19 @@ describe('formatHours', () => {
     [12.5, '12.5 h'],
   ])('%s -> %s', (hours, expected) => {
     expect(formatHours(hours)).toBe(expected);
+  });
+});
+describe('ratingTier', () => {
+  it.each<[number, RatingTierId]>([
+    [1, 'common'],
+    [4, 'common'],
+    [5, 'uncommon'],
+    [6, 'uncommon'],
+    [7, 'rare'],
+    [8, 'rare'],
+    [9, 'epic'],
+    [10, 'legendary'],
+  ])('%s -> %s', (rating, id) => {
+    expect(ratingTier(rating)).toBe(RATING_TIERS_META[id]);
   });
 });

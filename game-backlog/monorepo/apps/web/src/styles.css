@@ -36,6 +36,14 @@
   --color-status-playing: #4da3ff;
   --color-status-completed: #f7be5c;
   --color-status-dropped: #8a92a5;
+
+  /* Rating tiers from the "Game details" artboard. */
+  --color-tier-common: #b5bcc9;
+  --color-tier-uncommon: #5fd38d;
+  --color-tier-rare: #4da3ff;
+  --color-tier-epic: #b67cff;
+  --color-tier-legendary: #f7be5c;
+  --color-toast-rating: #ffb86b;
 }
 
 @layer base {

@@ -102,6 +102,24 @@ export const statusChangedToast = (
   ...STATUS_TOASTS[status](title, hoursPlayed),
 });
 
+const ratingVerdict = (rating: number) =>
+  rating >= 9
+    ? 'Legendary pick.'
+    : rating >= 7
+      ? 'Solid run.'
+      : rating >= 5
+        ? 'It was fine.'
+        : 'Not your game.';
+
+export const ratingSavedToast = (title: string, rating: number): ToastData => ({
+  kind: 'success',
+  icon: 'rating',
+  color: 'var(--color-toast-rating)',
+  kicker: 'Rated',
+  title: `Rated ${rating} / 10`,
+  detail: `${ratingVerdict(rating)} Saved to ${title}.`,
+});
+
 export const gameUpdateFailedToast = (): ToastData => ({
   kind: 'error',
   icon: 'error',
@@ -151,6 +169,8 @@ const ICON_PATHS: Record<ToastIcon, string> = {
     'M1 0h7v1H1zM0 1h2v1H0zM7 1h2v1H7zM2 1h5v4H2zM0 2h1v2H0zM8 2h1v2H8zM1 4h1v1H1zM7 4h1v1H7zM3 5h3v1H3zM4 6h1v1H4zM2 7h5v2H2z',
   wishlist:
     'M1 1h2v1H1zM6 1h2v1H6zM0 2h4v1H0zM5 2h4v1H5zM0 3h9v2H0zM1 5h7v1H1zM2 6h5v1H2zM3 7h3v1H3zM4 8h1v1H4z',
+  rating:
+    'M4 0h1v2H4zM3 2h3v1H3zM0 3h9v1H0zM1 4h7v1H1zM2 5h5v1H2zM2 6h2v1H2zM5 6h2v1H5zM1 7h2v1H1zM6 7h2v1H6z',
   error: 'M3 0h3v5H3zM3 6h3v3H3z',
 };
 

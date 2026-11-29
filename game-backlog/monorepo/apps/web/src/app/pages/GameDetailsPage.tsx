@@ -10,6 +10,7 @@ import { TrashIcon } from '../ui/icons';
 import { PageHeader } from '../ui/PageHeader';
 import { StatusBadge } from '../ui/StatusBadge';
 import { DeleteGameDialog } from './game-details/DeleteGameDialog';
+import { RatingPicker } from './game-details/RatingPicker';
 import { StatusPicker } from './game-details/StatusPicker';
 
 const card = 'rounded-[14px] border border-border bg-surface';
@@ -19,12 +20,10 @@ function StatCard({
   title,
   value,
   className = '',
-  children,
 }: {
   title: string;
   value: string;
   className?: string;
-  children?: ReactNode;
 }) {
   return (
     <div
@@ -34,25 +33,6 @@ function StatCard({
       <span className="font-display text-[32px] font-semibold leading-none">
         {value}
       </span>
-      {children}
-    </div>
-  );
-}
-
-/** Ten segments filled up to the rating. The number above already says it. */
-function RatingBar({ rating }: { rating: number | null }) {
-  return (
-    <div aria-hidden="true" className="grid grid-cols-10 gap-1">
-      {Array.from({ length: 10 }, (_, i) => (
-        <span
-          key={i}
-          className={`h-2.5 rounded-[3px] ${
-            rating !== null && i < rating
-              ? 'bg-status-completed'
-              : 'bg-border'
-          }`}
-        />
-      ))}
     </div>
   );
 }
@@ -122,13 +102,7 @@ function Hero({ game }: { game: Game }) {
         <StatusPicker game={game} />
 
         <div className="flex flex-wrap gap-3">
-          <StatCard
-            title="Your rating"
-            value={game.rating !== null ? `${game.rating} / 10` : 'Not rated'}
-            className="flex-[2_1_340px]"
-          >
-            <RatingBar rating={game.rating} />
-          </StatCard>
+          <RatingPicker game={game} className="flex-[2_1_340px]" />
           <StatCard
             title="Hours played"
             value={
@@ -202,7 +176,11 @@ function DeleteGameAction({ game }: { game: Game }) {
           Delete game
         </Button>
       </FocusActions>
-      <DeleteGameDialog game={game} open={open} onClose={() => setOpen(false)} />
+      <DeleteGameDialog
+        game={game}
+        open={open}
+        onClose={() => setOpen(false)}
+      />
     </>
   );
 }

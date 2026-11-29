@@ -41,6 +41,34 @@ export const STATUS_META: Record<GameStatus, StatusMeta> = {
     textClass: 'text-status-dropped',
   },
 };
+export interface RatingTierMeta {
+  name: string;
+  color: string;
+}
+export type RatingTierId =
+  'common' | 'uncommon' | 'rare' | 'epic' | 'legendary';
+export const RATING_TIERS_META: Record<RatingTierId, RatingTierMeta> = {
+  common: {
+    name: 'Common',
+    color: 'var(--color-tier-common)',
+  },
+  uncommon: {
+    name: 'Uncommon',
+    color: 'var(--color-tier-uncommon)',
+  },
+  rare: {
+    name: 'Rare',
+    color: 'var(--color-tier-rare)',
+  },
+  epic: {
+    name: 'Epic',
+    color: 'var(--color-tier-epic)',
+  },
+  legendary: {
+    name: 'Legendary',
+    color: 'var(--color-tier-legendary)',
+  },
+};
 
 /** Statuses in the order the UI lists them. */
 export const STATUSES: readonly GameStatus[] = [
@@ -121,4 +149,12 @@ export function coverColor(id: string): string {
   let hash = 0;
   for (const ch of id) hash = (hash * 31 + ch.charCodeAt(0)) >>> 0;
   return COVER_COLORS[hash % COVER_COLORS.length];
+}
+/** Loot tier for a 1–10 rating, from the "Game details" artboard. */
+export function ratingTier(rating: number): RatingTierMeta {
+  if (rating <= 4) return RATING_TIERS_META.common;
+  if (rating <= 6) return RATING_TIERS_META.uncommon;
+  if (rating <= 8) return RATING_TIERS_META.rare;
+  if (rating <= 9) return RATING_TIERS_META.epic;
+  return RATING_TIERS_META.legendary;
 }
