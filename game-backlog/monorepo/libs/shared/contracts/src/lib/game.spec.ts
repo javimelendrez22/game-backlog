@@ -3,6 +3,7 @@ import {
   gameListResponseSchema,
   listGamesQuerySchema,
   updateGameSchema,
+  logHoursSchema,
 } from './game.js';
 
 describe('game contracts', () => {
@@ -42,6 +43,14 @@ describe('game contracts', () => {
   it('requires at least one field on update', () => {
     expect(updateGameSchema.safeParse({}).success).toBe(false);
     expect(updateGameSchema.safeParse({ status: 'completed' }).success).toBe(true);
+  });
+
+  it('only logs a positive number of hours', () => {
+    expect(logHoursSchema.safeParse({ hours: 1 }).success).toBe(true);
+    expect(logHoursSchema.safeParse({ hours: 0.5 }).success).toBe(true);
+    expect(logHoursSchema.safeParse({ hours: 0 }).success).toBe(false);
+    expect(logHoursSchema.safeParse({ hours: -1 }).success).toBe(false);
+    expect(logHoursSchema.safeParse({}).success).toBe(false);
   });
 
   it('coerces and defaults list query params', () => {

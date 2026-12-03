@@ -44,6 +44,7 @@
   --color-tier-epic: #b67cff;
   --color-tier-legendary: #f7be5c;
   --color-toast-rating: #ffb86b;
+  --color-toast-hours: #7ce0d3;
 }
 
 @layer base {

@@ -12,6 +12,7 @@ export type ToastIcon =
   | 'wishlist'
   | 'dropped'
   | 'rating'
+  | 'hours'
   | 'error';
 
 /** What a caller passes to `show`. */

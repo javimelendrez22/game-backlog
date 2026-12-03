@@ -76,6 +76,14 @@ export const updateGameSchema = z
   });
 export type UpdateGame = z.infer<typeof updateGameSchema>;
 
+/**
+ * POST /api/games/:id/hours body: hours to add to the game's total. The
+ * server adds them (an untracked game starts from 0), so a stale client can't
+ * overwrite hours logged elsewhere.
+ */
+export const logHoursSchema = z.object({ hours: z.number().positive() });
+export type LogHours = z.infer<typeof logHoursSchema>;
+
 export const gameIdParamSchema = z.object({ id: idSchema });
 export type GameIdParam = z.infer<typeof gameIdParamSchema>;
 

@@ -14,12 +14,14 @@ import {
   createGameSchema,
   gameIdParamSchema,
   listGamesQuerySchema,
+  logHoursSchema,
   updateGameSchema,
   type CreateGame,
   type Game,
   type GameIdParam,
   type GameListResponse,
   type ListGamesQuery,
+  type LogHours,
   type UpdateGame,
 } from '@org/contracts';
 import { ZodValidationPipe } from '../common/zod-validation.pipe';
@@ -64,6 +66,24 @@ export class GamesController {
     @Body(new ZodValidationPipe(updateGameSchema)) body: UpdateGame,
   ): Promise<Game> {
     const game = await this.games.update(id, body);
+    if (!game) {
+      throw new NotFoundException({ message: 'Game not found', id });
+    }
+    return game;
+  }
+
+  /**
+   * POST /api/games/:id/hours — add `hours` to the game's total (an untracked
+   * game starts from 0) and get the updated game back. 400 for a non-uuid id
+   * or a non-positive amount, 404 when no game has the id.
+   */
+  @Post(':id/hours')
+  @HttpCode(200)
+  async logHours(
+    @Param(new ZodValidationPipe(gameIdParamSchema)) { id }: GameIdParam,
+    @Body(new ZodValidationPipe(logHoursSchema)) body: LogHours,
+  ): Promise<Game> {
+    const game = await this.games.logHours(id, body);
     if (!game) {
       throw new NotFoundException({ message: 'Game not found', id });
     }

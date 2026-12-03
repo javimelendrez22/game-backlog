@@ -12,6 +12,7 @@ import {
   type Game,
   type GameListResponse,
   type GameStatus,
+  type LogHours,
   type Platform,
   type UpdateGame,
 } from '@org/contracts';
@@ -122,13 +123,24 @@ export async function updateGame(id: string, input: UpdateGame): Promise<Game> {
   return gameSchema.parse(data);
 }
 
+export async function logHours(id: string, input: LogHours): Promise<Game> {
+  const { data } = await api.post(`/games/${id}/hours`, input);
+  return gameSchema.parse(data);
+}
+
 /**
- * PATCH /api/games/:id with an optimistic update: the detail cache shows the
- * change at once and goes back to the previous game if the request fails.
- * On success, cached lists get the saved game too; they still refetch, since
- * a status change can move the game between filtered views.
+ * A change to one game with an optimistic update: the detail cache shows
+ * `optimistic(previous, input)` at once and goes back to the previous game if
+ * the request fails. On success, cached lists get the saved game too; they
+ * still refetch, since a change can move the game between filtered views.
+ * Every kind of change shares one mutation key, so a rating click and an
+ * hours click in flight together don't undo each other.
  */
-export function useUpdateGame(id: string) {
+function useGameMutation<TInput>(
+  id: string,
+  mutationFn: (input: TInput) => Promise<Game>,
+  optimistic: (previous: Game, input: TInput) => Game,
+) {
   const queryClient = useQueryClient();
   const key = gamesKeys.detail(id);
   const mutationKey = ['games', 'update', id] as const;
@@ -136,13 +148,13 @@ export function useUpdateGame(id: string) {
   const isLast = () => queryClient.isMutating({ mutationKey }) === 1;
   return useMutation({
     mutationKey,
-    mutationFn: (input: UpdateGame) => updateGame(id, input),
-    onMutate: async (input) => {
+    mutationFn,
+    onMutate: async (input: TInput) => {
       // Stop an in-flight GET from overwriting the optimistic value.
       await queryClient.cancelQueries({ queryKey: key });
       const previous = queryClient.getQueryData<Game>(key);
       if (previous)
-        queryClient.setQueryData<Game>(key, { ...previous, ...input });
+        queryClient.setQueryData<Game>(key, optimistic(previous, input));
       return { previous };
     },
     onError: (_error, _input, context) => {
@@ -174,4 +186,28 @@ export function useUpdateGame(id: string) {
       return queryClient.invalidateQueries({ queryKey: gamesKeys.lists });
     },
   });
+}
+
+/** PATCH /api/games/:id: set any subset of a game's fields. */
+export function useUpdateGame(id: string) {
+  return useGameMutation(
+    id,
+    (input: UpdateGame) => updateGame(id, input),
+    (previous, input) => ({ ...previous, ...input }),
+  );
+}
+
+/**
+ * POST /api/games/:id/hours: the server adds the hours, so the total can't
+ * be overwritten by a stale page. Shows `(current ?? 0) + hours` meanwhile.
+ */
+export function useLogHours(id: string) {
+  return useGameMutation(
+    id,
+    (input: LogHours) => logHours(id, input),
+    (previous, { hours }) => ({
+      ...previous,
+      hoursPlayed: (previous.hoursPlayed ?? 0) + hours,
+    }),
+  );
 }

@@ -3,39 +3,18 @@ import { Link, useParams } from 'react-router-dom';
 import { PLATFORM_LABELS, type Game } from '@org/contracts';
 import { isNotFound, useGame } from '../api/games';
 import { FocusActions } from '../layouts/FocusLayout';
-import { formatDate, formatHours } from '../lib/game-display';
+import { formatDate } from '../lib/game-display';
 import { Button } from '../ui/Button';
 import { GameCover } from '../ui/GameCover';
 import { TrashIcon } from '../ui/icons';
 import { PageHeader } from '../ui/PageHeader';
 import { StatusBadge } from '../ui/StatusBadge';
 import { DeleteGameDialog } from './game-details/DeleteGameDialog';
+import { HoursCard } from './game-details/HoursCard';
 import { RatingPicker } from './game-details/RatingPicker';
 import { StatusPicker } from './game-details/StatusPicker';
 
-const card = 'rounded-[14px] border border-border bg-surface';
 const label = 'text-[13px] text-ink-muted';
-
-function StatCard({
-  title,
-  value,
-  className = '',
-}: {
-  title: string;
-  value: string;
-  className?: string;
-}) {
-  return (
-    <div
-      className={`flex min-w-0 flex-col gap-3 p-[18px] ${card} ${className}`}
-    >
-      <span className={label}>{title}</span>
-      <span className="font-display text-[32px] font-semibold leading-none">
-        {value}
-      </span>
-    </div>
-  );
-}
 
 function Chip({
   variant,
@@ -103,15 +82,7 @@ function Hero({ game }: { game: Game }) {
 
         <div className="flex flex-wrap gap-3">
           <RatingPicker game={game} className="flex-[2_1_340px]" />
-          <StatCard
-            title="Hours played"
-            value={
-              game.hoursPlayed !== null
-                ? formatHours(game.hoursPlayed)
-                : 'Not tracked'
-            }
-            className="flex-[1_1_200px]"
-          />
+          <HoursCard game={game} className="flex-[1_1_200px]" />
         </div>
       </div>
     </section>

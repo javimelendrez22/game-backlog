@@ -4,6 +4,7 @@ import type {
   Game,
   GameListResponse,
   ListGamesQuery,
+  LogHours,
   UpdateGame,
 } from '@org/contracts';
 import {
@@ -15,6 +16,7 @@ import {
   eq,
   ilike,
   schema,
+  sql,
   type Database,
 } from '@org/db';
 import { InjectDb } from '../database/database.tokens';
@@ -62,6 +64,18 @@ export class GamesService {
       .returning();
     return row ? toGame(row) : null;
   }
+  /** Adds hours in one statement, so concurrent logs all count. */
+  async logHours(id: string, { hours }: LogHours): Promise<Game | null> {
+    const [row] = await this.db
+      .update(schema.games)
+      .set({
+        hoursPlayed: sql`coalesce(${schema.games.hoursPlayed}, 0) + ${hours}`,
+      })
+      .where(eq(schema.games.id, id))
+      .returning();
+    return row ? toGame(row) : null;
+  }
+
 
   /**
    * Deletes the game if it exists. A missing id is not an error: the caller
