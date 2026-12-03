@@ -41,30 +41,36 @@ export const STATUS_META: Record<GameStatus, StatusMeta> = {
     textClass: 'text-status-dropped',
   },
 };
+export type RatingTierId =
+  'common' | 'uncommon' | 'rare' | 'epic' | 'legendary';
 export interface RatingTierMeta {
+  id: RatingTierId;
   name: string;
   color: string;
 }
-export type RatingTierId =
-  'common' | 'uncommon' | 'rare' | 'epic' | 'legendary';
 export const RATING_TIERS_META: Record<RatingTierId, RatingTierMeta> = {
   common: {
+    id: 'common',
     name: 'Common',
     color: 'var(--color-tier-common)',
   },
   uncommon: {
+    id: 'uncommon',
     name: 'Uncommon',
     color: 'var(--color-tier-uncommon)',
   },
   rare: {
+    id: 'rare',
     name: 'Rare',
     color: 'var(--color-tier-rare)',
   },
   epic: {
+    id: 'epic',
     name: 'Epic',
     color: 'var(--color-tier-epic)',
   },
   legendary: {
+    id: 'legendary',
     name: 'Legendary',
     color: 'var(--color-tier-legendary)',
   },

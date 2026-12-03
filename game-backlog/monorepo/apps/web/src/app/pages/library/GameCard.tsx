@@ -1,19 +1,34 @@
+import type { CSSProperties } from 'react';
 import { Link } from 'react-router-dom';
 import type { Game } from '@org/contracts';
-import { metaLine, platformLine } from '../../lib/game-display';
+import { metaLine, platformLine, ratingTier } from '../../lib/game-display';
 import { GameCover } from '../../ui/GameCover';
 import { StatusBadge } from '../../ui/StatusBadge';
 
-const cardClass =
-  'rounded-2xl border border-border bg-surface text-ink no-underline transition-colors hover:border-border-strong hover:text-ink';
+const cardBase =
+  'rounded-2xl border bg-surface text-ink no-underline hover:text-ink';
+const cardClass = `${cardBase} border-border transition-colors hover:border-border-strong`;
 
+/** Card in the "Your games" grid: border and hover glow follow the rating tier. */
 export function GameCard({ game }: { game: Game }) {
+  const tier = game.rating != null ? ratingTier(game.rating) : null;
+  // .tier-card in styles.css reads these: --glow on hover, --edge at rest.
+  const tierStyle = {
+    '--glow': tier?.color ?? 'var(--color-border-strong)',
+    '--edge': tier
+      ? `color-mix(in srgb, ${tier.color} 35%, var(--color-border))`
+      : 'var(--color-border)',
+  } as CSSProperties;
   return (
     <Link
       to={`/games/${game.id}`}
-      className={`flex flex-col gap-3 px-2.5 pt-2.5 pb-3.5 ${cardClass}`}
+      data-tier={tier?.id ?? 'none'}
+      style={tierStyle}
+      className={`tier-card flex flex-col gap-3 px-2.5 pt-2.5 pb-3.5 ${cardBase}`}
     >
-      <GameCover game={game} />
+      <div className="tier-cover rounded-[11px]">
+        <GameCover game={game} />
+      </div>
       <div className="flex flex-col gap-0.5 px-1">
         <span className="text-[15px] font-semibold">{game.title}</span>
         <span className="text-[13px] text-ink-muted">{platformLine(game)}</span>
