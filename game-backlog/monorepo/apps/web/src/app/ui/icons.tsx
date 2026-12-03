@@ -82,3 +82,27 @@ export function BackIcon(props: IconProps) {
     </Pixel>
   );
 }
+
+export function ChevronDownIcon(props: IconProps) {
+  return (
+    <svg
+      width="12"
+      height="8"
+      viewBox="0 0 6 4"
+      fill="currentColor"
+      shapeRendering="crispEdges"
+      aria-hidden="true"
+      {...props}
+    >
+      <path d="M0 0h6v1H0zM1 1h4v1H1zM2 2h2v1H2z" />
+    </svg>
+  );
+}
+
+export function CheckIcon(props: IconProps) {
+  return (
+    <Pixel viewBox="0 0 9 9" size={14} {...props}>
+      <path d="M7 1h2v2H7zM6 3h2v1H6zM5 4h2v1H5zM4 5h2v1H4zM0 4h2v1H0zM1 5h2v1H1zM2 6h3v1H2zM3 7h1v1H3z" />
+    </Pixel>
+  );
+}

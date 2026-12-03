@@ -4,11 +4,13 @@ import { PLATFORM_LABELS, type GameStatus } from '@org/contracts';
 import { useGames } from '../api/games';
 import { STATUS_META, STATUSES } from '../lib/game-display';
 import { useLibraryFilters } from '../lib/library-filters';
+import { DEFAULT_LIBRARY_SORT, librarySortOption } from '../lib/library-sort';
 import { LinkButton } from '../ui/Button';
 import { PlusIcon, SearchIcon } from '../ui/icons';
 import { PageHeader, SectionHeading } from '../ui/PageHeader';
 import { SegmentedControl } from '../ui/SegmentedControl';
 import { GameCard, GameCardSkeleton, NowPlayingCard } from './library/GameCard';
+import { SortMenu } from './library/SortMenu';
 
 type Tab = GameStatus | 'all';
 
@@ -75,11 +77,14 @@ function NowPlaying() {
 
 export function LibraryPage() {
   const { filters, setFilter } = useLibraryFilters();
-  const { status, platform, search } = filters;
+  const { status, platform, search, sort = DEFAULT_LIBRARY_SORT } = filters;
+  const { sortBy, sortOrder } = librarySortOption(sort);
   const { data, isPending, isError, refetch } = useGames({
     status,
     platform,
     search,
+    sortBy,
+    sortOrder,
     pageSize: 60,
   });
 
@@ -129,6 +134,7 @@ export function LibraryPage() {
             value={status ?? 'all'}
             onChange={(v) => setFilter('status', v === 'all' ? undefined : v)}
           />
+          <SortMenu value={sort} onChange={(v) => setFilter('sort', v)} />
         </div>
 
         {isError ? (

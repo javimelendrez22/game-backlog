@@ -95,6 +95,7 @@ export const gameSortFieldSchema = z.enum([
   'createdAt',
   'updatedAt',
 ]);
+export type GameSortField = z.infer<typeof gameSortFieldSchema>;
 
 /** GET /games query string. */
 export const listGamesQuerySchema = paginationQuerySchema.extend({

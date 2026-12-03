@@ -1,6 +1,7 @@
 import { ConflictException, Injectable } from '@nestjs/common';
 import type {
   CreateGame,
+  GameSortField,
   Game,
   GameListResponse,
   ListGamesQuery,
@@ -22,6 +23,13 @@ import {
 import { InjectDb } from '../database/database.tokens';
 import { isUniqueViolation } from '../database/pg-errors';
 import { toGame } from './games.mapper';
+
+/** Sort fields whose column can be NULL. */
+const NULLABLE_SORT_FIELDS: ReadonlySet<GameSortField> = new Set([
+  'rating',
+  'hoursPlayed',
+  'releaseDate',
+]);
 
 @Injectable()
 export class GamesService {
@@ -76,7 +84,6 @@ export class GamesService {
     return row ? toGame(row) : null;
   }
 
-
   /**
    * Deletes the game if it exists. A missing id is not an error: the caller
    * wanted it gone, and it is (see libs/shared/contracts/README.md).
@@ -108,6 +115,11 @@ export class GamesService {
       platform ? arrayContains(g.platforms, [platform]) : undefined,
     );
     const direction = sortOrder === 'asc' ? asc : desc;
+    // Postgres puts NULLs first on DESC; unrated, untracked and undated games
+    // go after the rest in either direction.
+    const byField = NULLABLE_SORT_FIELDS.has(sortBy)
+      ? sql`${direction(g[sortBy])} nulls last`
+      : direction(g[sortBy]);
 
     const [rows, [{ total }]] = await Promise.all([
       this.db
@@ -115,7 +127,7 @@ export class GamesService {
         .from(g)
         .where(where)
         // id breaks ties, so rows with equal sort values keep a stable order across pages.
-        .orderBy(direction(g[sortBy]), direction(g.id))
+        .orderBy(byField, direction(g.id))
         .limit(pageSize)
         .offset((page - 1) * pageSize),
       this.db.select({ total: count() }).from(g).where(where),

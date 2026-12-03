@@ -2,11 +2,18 @@ import { useCallback } from 'react';
 import { useSearchParams } from 'react-router-dom';
 import { platformSchema, type GameStatus, type Platform } from '@org/contracts';
 import { isGameStatus } from './game-display';
+import {
+  DEFAULT_LIBRARY_SORT,
+  isLibrarySort,
+  type LibrarySort,
+} from './library-sort';
 
 export interface LibraryFilters {
   status?: GameStatus;
   platform?: Platform;
   search?: string;
+  /** Absent means the default, "Recently added". */
+  sort?: LibrarySort;
 }
 
 type FilterKey = keyof LibraryFilters;
@@ -16,10 +23,13 @@ export function parseLibraryFilters(params: URLSearchParams): LibraryFilters {
   const status = params.get('status');
   const platform = platformSchema.safeParse(params.get('platform'));
   const search = params.get('search')?.trim();
+  const sort = params.get('sort');
   return {
     status: isGameStatus(status) ? status : undefined,
     platform: platform.success ? platform.data : undefined,
     search: search || undefined,
+    sort:
+      isLibrarySort(sort) && sort !== DEFAULT_LIBRARY_SORT ? sort : undefined,
   };
 }
 
@@ -46,7 +56,9 @@ export function useLibraryFilters() {
       setParams(
         (prev) => {
           const next = new URLSearchParams(prev);
-          if (value) next.set(key, value);
+          // The default sort stays out of the URL, so `/` means the plain library.
+          if (value && !(key === 'sort' && value === DEFAULT_LIBRARY_SORT))
+            next.set(key, value);
           else next.delete(key);
           return next;
         },

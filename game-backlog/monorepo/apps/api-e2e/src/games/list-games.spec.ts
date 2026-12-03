@@ -206,6 +206,25 @@ describe('GET /api/games', () => {
 
       expect(res.data.items.map((g) => g.title)).toEqual(['Top', 'Mid', 'Low']);
     });
+
+    // Postgres sorts NULLs first on DESC by default; unset values go last either way.
+    it.each([
+      ['rating', 'desc', ['Top', 'Low', 'Unset']],
+      ['rating', 'asc', ['Low', 'Top', 'Unset']],
+      ['hoursPlayed', 'desc', ['Top', 'Low', 'Unset']],
+      ['hoursPlayed', 'asc', ['Low', 'Top', 'Unset']],
+    ])('sorts %s %s with nulls last', async (sortBy, sortOrder, expected) => {
+      const genre = uniqueGenre();
+      await seed(genre, [
+        { title: 'Low', rating: 2, hoursPlayed: 1 },
+        { title: 'Unset', rating: null, hoursPlayed: null },
+        { title: 'Top', rating: 9, hoursPlayed: 40 },
+      ]);
+      const res = await list({ genre, sortBy, sortOrder });
+
+      expect(res.status).toBe(200);
+      expect(res.data.items.map((g) => g.title)).toEqual(expected);
+    });
   });
 
   // One bad param per case, so each validation rule is pinned down on its own.

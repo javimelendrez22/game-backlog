@@ -11,9 +11,11 @@ import {
   type CreateGameInput,
   type Game,
   type GameListResponse,
+  type GameSortField,
   type GameStatus,
   type LogHours,
   type Platform,
+  type SortOrder,
   type UpdateGame,
 } from '@org/contracts';
 
@@ -24,6 +26,8 @@ export interface GamesFilter {
   status?: GameStatus;
   platform?: Platform;
   search?: string;
+  sortBy?: GameSortField;
+  sortOrder?: SortOrder;
   pageSize?: number;
 }
 
