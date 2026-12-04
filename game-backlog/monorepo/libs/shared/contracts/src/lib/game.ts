@@ -34,6 +34,11 @@ export const gameSchema = z.object({
   /** Personal rating, 1-10. */
   rating: z.number().int().min(1).max(10).nullable(),
   hoursPlayed: z.number().min(0).nullable(),
+  /**
+   * When the game last moved to `completed`; server-owned. Null if it was never
+   * completed or has since moved to another status.
+   */
+  completedAt: isoDateTimeSchema.nullable(),
   createdAt: isoDateTimeSchema,
   updatedAt: isoDateTimeSchema,
 });

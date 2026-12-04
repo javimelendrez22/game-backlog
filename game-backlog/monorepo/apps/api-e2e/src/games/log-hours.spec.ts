@@ -36,6 +36,14 @@ describe('POST /api/games/:id/hours', () => {
     });
   });
 
+  it('keeps completedAt on a completed game', async () => {
+    const created = await create({ status: 'completed', hoursPlayed: 40 });
+
+    const res = await logHours<Game>(created.id, { hours: 2 });
+
+    expect(res.data.completedAt).toBe(created.completedAt);
+  });
+
   it('starts an untracked game from 0', async () => {
     const created = await create();
     expect(created.hoursPlayed).toBeNull();

@@ -86,3 +86,42 @@ describe('PATCH /api/games/:id', () => {
     expect(res.data.issues.status).toBeDefined();
   });
 });
+
+describe('PATCH /api/games/:id completedAt', () => {
+  it('stamps completedAt when the status changes to completed', async () => {
+    const created = await create({ status: 'playing' });
+    expect(created.completedAt).toBeNull();
+
+    const { data } = await patch<Game>(created.id, { status: 'completed' });
+
+    expect(data.completedAt).toEqual(expect.any(String));
+    expect(Date.parse(data.completedAt ?? '')).toBeGreaterThanOrEqual(
+      Date.parse(created.updatedAt),
+    );
+  });
+
+  it('keeps the original date when completed is set again', async () => {
+    const created = await create({ status: 'completed' });
+
+    const { data } = await patch<Game>(created.id, { status: 'completed' });
+
+    expect(data.completedAt).toBe(created.completedAt);
+  });
+
+  it('clears completedAt when a completed game moves to another status', async () => {
+    const created = await create({ status: 'completed' });
+    expect(created.completedAt).not.toBeNull();
+
+    const { data } = await patch<Game>(created.id, { status: 'playing' });
+
+    expect(data.completedAt).toBeNull();
+  });
+
+  it('leaves completedAt alone when the status is not part of the update', async () => {
+    const created = await create({ status: 'completed' });
+
+    const { data } = await patch<Game>(created.id, { rating: 8 });
+
+    expect(data.completedAt).toBe(created.completedAt);
+  });
+});

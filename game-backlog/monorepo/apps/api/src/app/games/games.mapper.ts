@@ -5,6 +5,7 @@ import type { schema } from '@org/db';
 export function toGame(row: schema.GameRow): Game {
   return {
     ...row,
+    completedAt: row.completedAt?.toISOString() ?? null,
     createdAt: row.createdAt.toISOString(),
     updatedAt: row.updatedAt.toISOString(),
   };

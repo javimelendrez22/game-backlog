@@ -1,0 +1,47 @@
+{
+  "type": "diff",
+  "version": "9",
+  "dialect": "postgres",
+  "id": "a0dc5872-034f-4451-8c7b-d65e76812161",
+  "prevIds": [
+    "9545f6e1-b958-404f-94fe-832474170070"
+  ],
+  "footprints": [
+    {
+      "statementType": "add_column",
+      "statementTarget": [
+        "column",
+        "public",
+        "games",
+        "completed_at"
+      ],
+      "writes": [
+        "s|col|public.games.completed_at",
+        "n|col|public.games.completed_at",
+        "e|col|public.games.completed_at"
+      ],
+      "reads": [
+        "n|tbl|public.games",
+        "n|sch|public"
+      ]
+    }
+  ],
+  "deltas": [
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "games",
+        "name": "completed_at",
+        "type": "timestamp with time zone",
+        "typeSchema": null,
+        "notNull": false,
+        "dimensions": 0,
+        "default": null,
+        "generated": null,
+        "identity": null,
+        "entityType": "columns"
+      }
+    }
+  ]
+}

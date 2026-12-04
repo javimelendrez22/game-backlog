@@ -22,6 +22,7 @@ describe('POST /api/games', () => {
       status: 'backlog',
       rating: null,
       hoursPlayed: null,
+      completedAt: null,
       createdAt: expect.any(String),
       updatedAt: expect.any(String),
     }));
@@ -59,9 +60,12 @@ describe('POST /api/games', () => {
       id: expect.stringMatching(
         /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/,
       ),
+      // Created as completed, so the server stamps the completion time.
+      completedAt: expect.any(String),
       createdAt: expect.any(String),
       updatedAt: expect.any(String),
     });
+    expect(Number.isNaN(Date.parse(res.data.completedAt ?? ''))).toBe(false);
     expect(Number.isNaN(Date.parse(res.data.createdAt))).toBe(false);
     expect(Number.isNaN(Date.parse(res.data.updatedAt))).toBe(false);
   });

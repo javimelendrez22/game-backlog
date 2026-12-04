@@ -39,7 +39,10 @@ export class GamesService {
     try {
       const [row] = await this.db
         .insert(schema.games)
-        .values(input)
+        .values({
+          ...input,
+          completedAt: input.status === 'completed' ? new Date() : null,
+        })
         .returning();
       return toGame(row);
     } catch (err) {
@@ -63,11 +66,25 @@ export class GamesService {
     return row ? toGame(row) : null;
   }
 
-  /** Applies a partial update; null when no game has the id. `updatedAt` bumps itself. */
+  /**
+   * Applies a partial update; null when no game has the id. `updatedAt` bumps itself.
+   * A status change also sets `completedAt`: kept (or set now) for `completed`,
+   * cleared for any other status. Updates without a status leave it alone.
+   */
   async update(id: string, input: UpdateGame): Promise<Game | null> {
+    const g = schema.games;
+    const completedAt =
+      input.status === undefined
+        ? {}
+        : {
+            completedAt:
+              input.status === 'completed'
+                ? sql`coalesce(${g.completedAt}, now())`
+                : null,
+          };
     const [row] = await this.db
-      .update(schema.games)
-      .set(input)
+      .update(g)
+      .set({ ...input, ...completedAt })
       .where(eq(schema.games.id, id))
       .returning();
     return row ? toGame(row) : null;

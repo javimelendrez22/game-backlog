@@ -32,6 +32,7 @@ const game = (over: Partial<Game>): Game => ({
   status: 'playing',
   rating: null,
   hoursPlayed: 32,
+  completedAt: null,
   createdAt: '2026-11-01T00:00:00.000Z',
   updatedAt: '2026-11-01T00:00:00.000Z',
   ...over,

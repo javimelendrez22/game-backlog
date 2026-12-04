@@ -58,6 +58,7 @@ export const games = pgTable(
       .notNull()
       .defaultNow()
       .$onUpdate(() => new Date()),
+      completedAt: timestamp('completed_at', { withTimezone: true }),
   },
   (t) => [
     index('games_status_idx').on(t.status),
